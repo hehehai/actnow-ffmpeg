@@ -65,3 +65,32 @@ line (and update the app's licence notes if a version changed).
 To rebuild from the corresponding source alone: unpack
 `actnow-ffmpeg-source-<key>.tar` and run
 `./build-ffmpeg-lgpl.sh build --src sources --work work --out out`.
+
+## Windows
+
+The Windows apps ship no ffmpeg: Refto downloads one the first time a
+video or a sound needs converting (an AVI, an H.264 MKV, an HEVC the PC
+does not decode). `scripts/build-ffmpeg-windows.sh` builds it on Linux
+x86_64 with llvm-mingw (pinned with its SHA-256, like every input):
+
+- **What**: FFmpeg 8.1.3 for Windows x64 and arm64, `ffmpeg.exe`,
+  `ffprobe.exe` and the `av*`/`sw*` DLLs they load (relinkable), zlib
+  linked into them statically. Every decoder, demuxer and parser is
+  ffmpeg's own; H.264 is encoded by Windows's Media Foundation
+  (`h264_mf`), AAC by ffmpeg's encoder; only the encoders, muxers and
+  filters the apps use. About 9 MB a zip (16–21 MB unpacked).
+- **Licence**: LGPL-2.1-or-later, configured with `--disable-gpl
+  --disable-nonfree --disable-version3`; the build fails if any of them
+  shows, or if a file imports a DLL that is neither Windows's nor one of
+  its own. Each release carries the corresponding source
+  (`actnow-ffmpeg-windows-source-<key>.tar`).
+- **Where**: the GitHub release `win-<key>`, and the ActNow mirror at the
+  same path under `https://mirror.actnow.dev/github` (pinned with its
+  SHA-256 in actnow-www `apps/mirror/src/config.ts`). The app pins the
+  key, the size and the SHA-256 of each zip (Refto:
+  `internal/ffmpegruntime/assets.go`).
+
+```sh
+scripts/release-windows.sh build -j 4   # .cache/ffmpeg-win/<key>, then out/win-<key>/
+scripts/release-windows.sh publish      # GitHub release win-<key> (gh)
+```
